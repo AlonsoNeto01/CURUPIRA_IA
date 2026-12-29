@@ -2,8 +2,8 @@ name: Curupira IA — Inferência Diária 72h (Global Pará)
 
 on:
   schedule:
-    # 09:00 UTC = 06:00 no horário de Belém/Oriximiná (todos os dias)
-    - cron: "0 9 * * *"
+    # 09:17 UTC = 06:17 no horário de Belém/Oriximiná (fora da hora cheia para evitar pico no Open-Meteo)
+    - cron: "17 9 * * *"
   workflow_dispatch: # Permite clicar em "Run workflow" manualmente para testar agora
 
 jobs:

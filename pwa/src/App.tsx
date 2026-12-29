@@ -15,6 +15,22 @@ import { emitirBoletimOficialPDF } from './lib/boletimPdf';
 import { MapaTatico } from './components/MapaTatico';
 import { MapaRiscoIA } from './components/MapaRiscoIA';
 
+const PERFIL_CACHE_KEY = 'curupira_perfil_cache';
+
+function lerPerfilCache(): PerfilUsuario | null {
+  try {
+    const raw = localStorage.getItem(PERFIL_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PerfilUsuario>;
+    if (parsed && parsed.user_id && parsed.codigo_ibge) {
+      return parsed as PerfilUsuario;
+    }
+  } catch {
+    // Ignora cache corrompido
+  }
+  return null;
+}
+
 const COR_RISCO: Record<string, string> = {
   BAIXO: '#22c55e',
   MODERADO: '#eab308',
@@ -123,39 +139,102 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (data.session?.user) {
-        await carregarPerfil(data.session.user.id);
+    let ativo = true;
+    (async () => {
+      try {
+        if (!navigator.onLine) {
+          const cached = lerPerfilCache();
+          if (ativo && cached) {
+            setPerfil(cached);
+            setIbgeAtivo(cached.codigo_ibge);
+          }
+          return;
+        }
+
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        if (data.session?.user) {
+          await carregarPerfil(data.session.user.id);
+        }
+      } catch {
+        const cached = lerPerfilCache();
+        if (ativo && cached) {
+          setPerfil(cached);
+          setIbgeAtivo(cached.codigo_ibge);
+        }
+      } finally {
+        if (ativo) setCarregandoAuth(false);
       }
-      setCarregandoAuth(false);
-    });
+    })();
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   async function carregarPerfil(userId: string) {
-    const { data } = await supabase
-      .from('perfis_usuario')
-      .select('user_id, codigo_ibge, nome_completo, cargo, role')
-      .eq('user_id', userId)
-      .single();
-    if (data) {
-      setPerfil(data as PerfilUsuario);
-      setIbgeAtivo(data.codigo_ibge);
+    try {
+      const { data, error } = await supabase
+        .from('perfis_usuario')
+        .select('user_id, codigo_ibge, nome_completo, cargo, role')
+        .eq('user_id', userId)
+        .single();
+      if (error) throw error;
+      if (data) {
+        const p = data as PerfilUsuario;
+        setPerfil(p);
+        setIbgeAtivo(p.codigo_ibge);
+        try {
+          localStorage.setItem(PERFIL_CACHE_KEY, JSON.stringify(p));
+        } catch {
+          // Ignora indisponibilidade de storage
+        }
+      }
+    } catch {
+      const cached = lerPerfilCache();
+      if (cached) {
+        setPerfil(cached);
+        setIbgeAtivo(cached.codigo_ibge);
+      }
     }
   }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setAuthErro('');
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      setAuthErro('E-mail ou senha inválidos.');
+    if (!navigator.onLine) {
+      setAuthErro(
+        'Sem conexão com a internet. O primeiro acesso exige sinal; após logado, o Modo Floresta opera offline.'
+      );
       return;
     }
-    if (data.user) await carregarPerfil(data.user.id);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        const msg = (error.message || '').toLowerCase();
+        if (msg.includes('fetch') || msg.includes('network') || msg.includes('failed')) {
+          setAuthErro('Falha de conexão com o servidor. Verifique sua internet.');
+        } else {
+          setAuthErro('E-mail ou senha inválidos.');
+        }
+        return;
+      }
+      if (data.user) await carregarPerfil(data.user.id);
+    } catch {
+      setAuthErro('Falha de conexão com o servidor. Verifique sua internet.');
+    }
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut();
+    try {
+      localStorage.removeItem(PERFIL_CACHE_KEY);
+    } catch {
+      // Ignora erro de storage
+    }
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // Permite encerrar sessão mesmo sem sinal
+    }
     setPerfil(null);
   }
 

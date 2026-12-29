@@ -1,4 +1,5 @@
 import math
+import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -7,6 +8,36 @@ import requests
 
 TZ_BELEM = ZoneInfo("America/Belem")
 EARTH_RADIUS_KM = 6371.0
+RETRY_STATUS_CODES = {429, 500, 502, 503, 504}
+
+
+def _get_open_meteo_com_retry(params: dict, tentativas: int = 3, timeout: int = 75):
+    """Consulta a API Open-Meteo com retry, backoff exponencial (5s, 10s) e tratamento de 429/5xx."""
+    ultimo_erro: Exception | None = None
+    for tentativa in range(1, tentativas + 1):
+        try:
+            r = requests.get(
+                "https://api.open-meteo.com/v1/forecast",
+                params=params,
+                timeout=(15, timeout),
+            )
+            if r.status_code in RETRY_STATUS_CODES:
+                raise requests.HTTPError(
+                    f"HTTP {r.status_code} no Open-Meteo",
+                    response=r,
+                )
+            r.raise_for_status()
+            return r.json()
+        except (requests.RequestException, ValueError) as exc:
+            ultimo_erro = exc
+            if tentativa < tentativas:
+                espera = 5 * (2 ** (tentativa - 1))
+                print(
+                    f"   ⏳ Open-Meteo (espacial) falhou na tentativa {tentativa}/{tentativas} "
+                    f"({exc}). Tentando novamente em {espera}s..."
+                )
+                time.sleep(espera)
+    raise RuntimeError(f"Open-Meteo indisponível após {tentativas} tentativas: {ultimo_erro}") from ultimo_erro
 
 
 def _haversine_e_azimute(lat1: np.ndarray, lon1: np.ndarray, lat2: np.ndarray, lon2: np.ndarray):
@@ -30,25 +61,45 @@ def _haversine_e_azimute(lat1: np.ndarray, lon1: np.ndarray, lat2: np.ndarray, l
 
 def _coletar_nwp_por_ponto(pontos_grade: list) -> list[dict]:
     """Busca chuva 72h, vento máximo e direção dominante do vento em cada ponto de grade."""
+    daily_fields = [
+        "precipitation_sum",
+        "wind_speed_10m_max",
+        "wind_direction_10m_dominant",
+        "temperature_2m_max",
+    ]
     lats = ",".join(str(p[0]) for p in pontos_grade)
     lons = ",".join(str(p[1]) for p in pontos_grade)
-    params = {
+    params_lote = {
         "latitude": lats,
         "longitude": lons,
         "timezone": "America/Belem",
         "forecast_days": 3,
-        "daily": [
-            "precipitation_sum",
-            "wind_speed_10m_max",
-            "wind_direction_10m_dominant",
-            "temperature_2m_max",
-        ],
+        "daily": daily_fields,
     }
-    r = requests.get("https://api.open-meteo.com/v1/forecast", params=params, timeout=45)
-    r.raise_for_status()
-    js = r.json()
-    if isinstance(js, dict):
-        js = [js]
+
+    try:
+        js = _get_open_meteo_com_retry(params_lote, tentativas=3, timeout=75)
+        if isinstance(js, dict):
+            js = [js]
+        if len(js) != len(pontos_grade):
+            raise ValueError(f"Resposta em lote incompleta ({len(js)}/{len(pontos_grade)} pontos)")
+    except Exception as exc:
+        print(f"   ⚠️ Lote Open-Meteo falhou ({exc}). Acionando fallback ponto a ponto...")
+        js = []
+        for idx, (lat, lon) in enumerate(pontos_grade):
+            if idx > 0:
+                time.sleep(1.5)
+            params_pt = {
+                "latitude": lat,
+                "longitude": lon,
+                "timezone": "America/Belem",
+                "forecast_days": 3,
+                "daily": daily_fields,
+            }
+            item = _get_open_meteo_com_retry(params_pt, tentativas=3, timeout=75)
+            if isinstance(item, list):
+                item = item[0]
+            js.append(item)
 
     saida = []
     for idx, item in enumerate(js):
