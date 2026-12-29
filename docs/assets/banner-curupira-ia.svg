@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Curupira IA — Sala de Situação GovTech para Predição 72h e Monitoramento Offline de Incêndios Florestais no Pará">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="55%" stop-color="#0d1526"/>
+      <stop offset="100%" stop-color="#171e35"/>
+    </linearGradient>
+    <linearGradient id="fireGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#eab308"/>
+      <stop offset="35%" stop-color="#f97316"/>
+      <stop offset="70%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <radialGradient id="glowFire" cx="82%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#f97316" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="15%" cy="20%" r="40%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="320" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#glowFire)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#glowCyan)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="17" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="1.5"/>
+
+  <!-- Hexagonal risk map motif on the right -->
+  <g transform="translate(815, 42)" opacity="0.95">
+    <!-- Row 1 -->
+    <polygon points="60,8 95,28 95,68 60,88 25,68 25,28" fill="#eab308" fill-opacity="0.32" stroke="#fde047" stroke-opacity="0.55" stroke-width="1.4"/>
+    <polygon points="130,8 165,28 165,68 130,88 95,68 95,28" fill="#f97316" fill-opacity="0.45" stroke="#fdba74" stroke-opacity="0.65" stroke-width="1.4"/>
+    <polygon points="200,8 235,28 235,68 200,88 165,68 165,28" fill="#ef4444" fill-opacity="0.52" stroke="#fca5a5" stroke-opacity="0.7" stroke-width="1.4"/>
+    <polygon points="270,8 305,28 305,68 270,88 235,68 235,28" fill="#f97316" fill-opacity="0.36" stroke="#fdba74" stroke-opacity="0.5" stroke-width="1.4"/>
+    <!-- Row 2 -->
+    <polygon points="95,68 130,88 130,128 95,148 60,128 60,88" fill="#ef4444" fill-opacity="0.62" stroke="#fca5a5" stroke-opacity="0.75" stroke-width="1.5"/>
+    <polygon points="165,68 200,88 200,128 165,148 130,128 130,88" fill="#991b1b" fill-opacity="0.82" stroke="#38bdf8" stroke-width="2.6"/>
+    <polygon points="235,68 270,88 270,128 235,148 200,128 200,88" fill="#ef4444" fill-opacity="0.65" stroke="#fca5a5" stroke-opacity="0.75" stroke-width="1.5"/>
+    <polygon points="305,68 340,88 340,128 305,148 270,128 270,88" fill="#eab308" fill-opacity="0.30" stroke="#fde047" stroke-opacity="0.5" stroke-width="1.4"/>
+    <!-- Row 3 -->
+    <polygon points="60,128 95,148 95,188 60,208 25,188 25,148" fill="#f97316" fill-opacity="0.42" stroke="#fdba74" stroke-opacity="0.6" stroke-width="1.4"/>
+    <polygon points="130,128 165,148 165,188 130,208 95,188 95,148" fill="#7f1d1d" fill-opacity="0.78" stroke="#f87171" stroke-opacity="0.85" stroke-width="1.6"/>
+    <polygon points="200,128 235,148 235,188 200,208 165,188 165,148" fill="#f97316" fill-opacity="0.50" stroke="#fdba74" stroke-opacity="0.65" stroke-width="1.4"/>
+    <polygon points="270,128 305,148 305,188 270,208 235,188 235,148" fill="#eab308" fill-opacity="0.28" stroke="#fde047" stroke-opacity="0.45" stroke-width="1.4"/>
+
+    <!-- Satellite hotspot points -->
+    <circle cx="165" cy="108" r="5" fill="#fb923c" stroke="#ffffff" stroke-width="1.8"/>
+    <circle cx="152" cy="162" r="4" fill="#fb923c" stroke="#ffffff" stroke-width="1.5"/>
+    <circle cx="182" cy="96" r="3.5" fill="#fb923c" stroke="#ffffff" stroke-width="1.4"/>
+    <circle cx="96" cy="112" r="4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+
+    <!-- Glassmorphic badge on selected hex -->
+    <rect x="78" y="216" width="212" height="28" rx="14" fill="#0b1220" fill-opacity="0.9" stroke="#38bdf8" stroke-width="1.2"/>
+    <circle cx="95" cy="230" r="4" fill="#38bdf8"/>
+    <text x="108" y="234" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e0f2fe">Grade 6 km • 4.097 Hexágonos PA</text>
+  </g>
+
+  <!-- Left Content -->
+  <g transform="translate(56, 54)">
+    <!-- Pill tag -->
+    <rect x="0" y="0" width="318" height="28" rx="14" fill="#0c4a6e" fill-opacity="0.5" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <circle cx="16" cy="14" r="4" fill="#38bdf8"/>
+    <text x="28" y="18" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#7dd3fc">SALA DE SITUAÇÃO GOVTECH • AMAZÔNIA</text>
+
+    <!-- Main Title -->
+    <text x="0" y="88" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="56" font-weight="800" fill="#f8fafc" letter-spacing="-1">CURUPIRA <tspan fill="#f97316">IA</tspan></text>
+
+    <!-- Subtitle -->
+    <text x="0" y="124" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18.5" font-weight="500" fill="#cbd5e1">Predição 72h de Incêndios Florestais, Risco Espacial Hexagonal</text>
+    <text x="0" y="150" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18.5" font-weight="500" fill="#cbd5e1">e Monitoramento Tático PWA 100% Offline (Modo Floresta)</text>
+
+    <!-- Accent Gradient Bar -->
+    <rect x="0" y="170" width="260" height="4" rx="2" fill="url(#fireGrad)"/>
+
+    <!-- Metric Pills -->
+    <g transform="translate(0, 192)">
+      <rect x="0" y="0" width="152" height="42" rx="10" fill="#111a2e" stroke="rgba(148,163,184,0.22)"/>
+      <text x="14" y="17" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">GANHO SOBRE NAIVE</text>
+      <text x="14" y="34" font-family="Consolas, monospace" font-size="15" font-weight="700" fill="#86efac">+22,22% MAE</text>
+
+      <rect x="164" y="0" width="152" height="42" rx="10" fill="#111a2e" stroke="rgba(148,163,184,0.22)"/>
+      <text x="178" y="17" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">COBERTURA CONFORMAL</text>
+      <text x="178" y="34" font-family="Consolas, monospace" font-size="15" font-weight="700" fill="#7dd3fc">PICP 96,4%</text>
+
+      <rect x="328" y="0" width="168" height="42" rx="10" fill="#111a2e" stroke="rgba(148,163,184,0.22)"/>
+      <text x="342" y="17" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">INGESTÃO ORBITAL</text>
+      <text x="342" y="34" font-family="Consolas, monospace" font-size="15" font-weight="700" fill="#fb923c">VIIRS 375 m / 2h</text>
+
+      <rect x="508" y="0" width="166" height="42" rx="10" fill="#111a2e" stroke="rgba(148,163,184,0.22)"/>
+      <text x="522" y="17" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">OPERAÇÃO EM CAMPO</text>
+      <text x="522" y="34" font-family="Consolas, monospace" font-size="15" font-weight="700" fill="#fde047">PWA + PDF SHA-256</text>
+    </g>
+  </g>
+</svg>
